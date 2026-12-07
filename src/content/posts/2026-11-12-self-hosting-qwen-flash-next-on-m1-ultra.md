@@ -19,7 +19,7 @@ categories: [wiki]
 
 My Mac Studio serves a local LLM to everything in the house: Open WebUI, coding agents and a few scripts. For the last few weeks it has been Qwen3.8 Flash Next, a big mixture-of-experts model, at around 50 tokens per second. This post is the whole setup, the things that did not work, and some benchmarks against oMLX at the end.
 
-> **Update (Dec 2026):** The setup has moved on twice since I wrote this. In late November I switched from Flash Next on Strata to Inkling-2-Mini on oMLX: a bit slower, but 17 GB instead of a 60 GB model, with Lightning MTP and no extra proxy. On 4 December Qwen4-35B-A3B replaced Inkling: 65–90 tok/s on short chats, it reads images, it ships with an MTP head, and with its n-gram table on the SSD it needs only ~23 GB of RAM. The Flash Next setup below stays as it was; [Qwen4](#qwen4-35b-a3b) has its own section, and the [benchmarks](#benchmarks) now compare all three in one table.
+> **Update (Dec 2026):** The setup has moved on twice since I wrote this. In late November I switched from Flash Next on Strata to Inkling-2-Mini on oMLX: a bit slower, but 17 GB instead of a 60 GB model, with Lightning MTP and no extra proxy. On 4 December Qwen4-35B-A3B replaced Inkling: 65–90 tok/s on short chats, it reads images, it ships with an MTP head, and with its n-gram table on the SSD it needs only ~23 GB of RAM. Inkling and the Flash Next model files for Strata are deleted now. The Flash Next setup below stays as it was; [Qwen4](#qwen4-35b-a3b) has its own section, and the [benchmarks](#benchmarks) now compare all three in one table.
 
 ## The machine
 
