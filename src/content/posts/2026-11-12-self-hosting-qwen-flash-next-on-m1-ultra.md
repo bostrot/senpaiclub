@@ -2,7 +2,7 @@
 layout: post
 title: "Self-Hosting LLMs on an M1 Ultra Mac Studio: Qwen3.8 Flash Next, Inkling and Qwen4"
 date: 2026-11-12T18:00:00.000Z
-updated: 2026-12-05
+updated: 2026-12-09
 author: eric
 description: "How I run local LLMs on a 64 GB M1 Ultra: Qwen3.8 Flash Next (2-bit, 200K context) on Strata with hearth, then Inkling-2-Mini and now Qwen4-35B-A3B on oMLX, with one benchmark table for all of them."
 tags:
@@ -19,7 +19,7 @@ categories: [wiki]
 
 My Mac Studio serves a local LLM to everything in the house: Open WebUI, coding agents and a few scripts. For the last few weeks it has been Qwen3.8 Flash Next, a big mixture-of-experts model, at around 50 tokens per second. This post is the whole setup, the things that did not work, and some benchmarks against oMLX at the end.
 
-> **Update (Dec 2026):** The setup has moved on twice since I wrote this. In late November I switched from Flash Next on Strata to Inkling-2-Mini on oMLX: a bit slower, but 17 GB instead of a 60 GB model, with Lightning MTP and no extra proxy. On 4 December Qwen4-35B-A3B replaced Inkling: 65–90 tok/s on short chats, it reads images, it ships with an MTP head, and with its n-gram table on the SSD it needs only ~23 GB of RAM. Inkling and the Flash Next model files for Strata are deleted now. The Flash Next setup below stays as it was; [Qwen4](#qwen4-35b-a3b) has its own section, and the [benchmarks](#benchmarks) now compare all three in one table.
+> **Update (Dec 2026):** The setup has moved on twice since I wrote this. In late November I switched from Flash Next on Strata to Inkling-2-Mini on oMLX: a bit slower, but 17 GB instead of a 60 GB model, with Lightning MTP and no extra proxy. On 4 December Qwen4-35B-A3B replaced Inkling: 65–90 tok/s on short chats, it reads images, it ships with an MTP head, and with its n-gram table on the SSD it needs only ~23 GB of RAM. Inkling and the Flash Next model files for Strata are deleted now. The Flash Next setup below stays as it was; [Qwen4](#qwen4-35b-a3b) has its own section, and the [benchmarks](#benchmarks) now compare all three in one table. On 9 December I added a section on [parallel requests](#parallel-requests).
 
 ## The machine
 
@@ -175,6 +175,54 @@ What I take from it:
 - **Flash Next is much bigger and still almost 2× faster than the dense 27B**, and it reads long prompts three times faster. It is the strongest model I can run at a usable speed, which is why it was my default until late November.
 - **Inkling-2-Mini was the practical middle ground.** At 17 GB it is a quarter of Flash Next's footprint, MTP gets it to 40–55 tok/s, and it needs no extra proxy to stay fast in long chats.
 
+## Parallel requests
+
+*Added 9 December 2026.*
+
+Open WebUI and a couple of coding agents sometimes hit the Mac at the same time, so how many requests should oMLX work on at once? Its scheduler setting `max_concurrent_requests` decides that. I measured it on 9 December with oMLX 0.8.5 and Qwen4-35B-A3B oQ4e: thinking off, 256-token answers, prompt cache not written, parallel requests sent through the OpenAI API. Output tok/s is end to end: completion tokens divided by the whole request time, prefill included. All rates are in tok/s.
+
+**Short prompts (~630 tokens):**
+
+| Limit | Parallel | Output, total | Output per request | Prefill per request¹ | First token |
+|---|---|---|---|---|---|
+| 2 | 1 | 44 | 44 | 333 | 1.9 s |
+| 2 | 2 | 73 | 38 | 333 | 1.9 s |
+| 2 | 4 | 77 | 28 | 132 | 4.8 s |
+| 2 | 8 | 78 | 20 | 57 | 11.2 s |
+| 4 | 1 | 42 | 42 | 392 | 1.6 s |
+| 4 | 2 | 62 | 31 | 319 | 2.0 s |
+| 4 | 4 | 66 | 17 | 121 | 5.2 s |
+| 4 | 8 | 82 | 14 | 50 | 12.5 s |
+| 8 | 1 | 51 | 51 | 572 | 1.1 s |
+| 8 | 2 | 76 | 38 | 396 | 1.6 s |
+| 8 | 4 | **103** | 26 | 225 | 2.8 s |
+| 8 | 8 | 89 | 12 | 111 | 5.7 s |
+
+**Long prompts (~11,800 tokens):**
+
+| Limit | Parallel | Output, total | Output per request | Prefill per request¹ | First token |
+|---|---|---|---|---|---|
+| 2 | 1 | 19 | 19 | 1,219 | 9.7 s |
+| 2 | 2 | 20 | 10 | 631 | 18.7 s |
+| 2 | 4 | 19 | 7 | 370 | 32.0 s |
+| 2 | 8 | 18 | 5 | 194 | 60.7 s |
+| 4 | 1 | 18 | 18 | 1,204 | 9.8 s |
+| 4 | 2 | 19 | 10 | 610 | 19.4 s |
+| 4 | 4 | 17 | 5 | 369 | 32.1 s |
+| 4 | 8 | 13 | 3 | 130 | 90.6 s |
+| 8 | 1 | 15 | 15 | 986 | 12.0 s |
+| 8 | 2 | 17 | 9 | 663 | 17.8 s |
+| 8 | 4 | 15 | 4 | 259 | 45.4 s |
+| 8 | 8 | 18 | 2.5 | 153 | 77.4 s |
+
+¹ Prompt tokens divided by the average time to first token, so it includes the time a request waited in the queue.
+
+- **Short chats share decoding well.** With a higher limit, several requests decode together: at 4 parallel, limit 8 gives about a third more total output than limit 2.
+- **Long coding prompts just take turns.** Reading an 11,800-token prompt keeps the GPU busy on its own, so parallel requests mostly wait for each other. Total output stays at ~13–20 tok/s whatever the limit, and only the wait grows.
+- **I keep the limit at 2.** My heavy traffic is coding agents with long prompts, where a higher limit buys nothing.
+
+Each number is a single run, and other clients were using the Mac at the same time, so take them as a rough picture, not exact values. The real bottleneck is prefill: a single request on the M1 Ultra reads a 12K-token prompt at about 1,200 tok/s. M5-generation chips with neural accelerators in the GPU read prompts several times faster, and that is what would help several coding agents running in parallel.
+
 ## Memory
 
 With Strata loaded, the process has a physical footprint of about 13 GB. On top of that come up to 30–45 GB of model file pages, which macOS counts as cache and can drop. That leaves room for oMLX with a small model. Strata, a 27B on oMLX and ComfyUI for images all at once did not fit, though: swap grew to 30 GB. ComfyUI now unloads its models after two idle minutes.
@@ -187,3 +235,4 @@ With Strata loaded, the process has a physical footprint of about 13 GB. On top 
 - **For speed, oMLX with a 35B-A3B is faster.** For the biggest model that still feels fast, Flash Next on Strata wins.
 - **Day to day, I ran Inkling-2-Mini on oMLX from late November:** a bit slower than Flash Next, far smaller and simpler.
 - **Since 4 December, Qwen4-35B-A3B on oMLX is my default:** 65–90 tok/s on short chats, images, ~23 GB in RAM with the n-gram table on SSD.
+- **Parallel requests help short chats, not long coding prompts:** prefill saturates the M1 Ultra, so oMLX stays at 2 concurrent requests.
