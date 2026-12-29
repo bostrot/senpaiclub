@@ -66,7 +66,7 @@ The full report has every network request, all permissions and the method: **[Te
 The short version: ask first.
 
 - **Recording in secret is a crime.** [Section 201 of the German Criminal Code](https://www.gesetze-im-internet.de/stgb/__201.html) covers recording somebody's private words without permission. The penalty is a fine or up to three years in prison, and even the attempt is punishable. The C1 stores audio, so this applies directly.
-- **"But I only want the live text" is not a safe way out.** If no audio were stored at all, section 201 might not apply. That is unclear, and the C1 isn't built that way: the app's own messages say that audio is being saved while the live text runs.
+- **"But I only want the live text" is not a safe way out.** If no audio were stored at all, section 201 might not apply. That is unclear, and it doesn't help here, because the C1 stores the audio.
 - **The right to your own spoken word goes further.** It comes from the [constitution's](https://www.gesetze-im-internet.de/gg/art_2.html) protection of personality. The Constitutional Court applied it to a [secret tape recording](https://www.servat.unibe.ch/dfr/bv034238.html) in 1973. In 2003 the Federal Court of Justice ([XI ZR 165/02](https://dejure.org/dienste/vernetzung/rechtsprechung?Text=XI+ZR+165/02)) rejected a witness who had secretly listened in on a phone call, with no recording involved. As I read it, a secret live transcript has the same problem.
 - **At work, data protection comes on top.** The GDPR has an [exception for purely private use](https://dsgvo-gesetz.de/art-2-dsgvo/). Meetings and customer calls don't fall under it, so you need a legal basis, such as consent, and you have to tell people beforehand.
 
