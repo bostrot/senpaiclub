@@ -79,3 +79,5 @@ With permission, all of this gets easy. "Mind if I let this take notes?" takes t
 **Not so good:** the stiff button, German live transcription, and the two privacy switches that should be one.
 
 I like the idea a lot: a button, a disc, and text that doesn't have to leave my phone. If OneMira adds a better live model for German and says clearly that older recordings go along to the cloud, there is little left to complain about. The battery gets its own update after a few days of real use.
+
+*Written with the help of AI, checked by me.*
