@@ -44,3 +44,6 @@ Node 22+ is required. Deployment to GitHub Pages happens automatically on push t
 - Code blocks with copy button, titles, line numbers and highlighting (Expressive Code)
 - Generated Open Graph images per post, RSS at `/feed.xml`, sitemap, JSON-LD
 - giscus comments, Mailchimp newsletter, related and adjacent posts
+
+## Chat
+Questions or ideas? Join the Matrix room for all bostrot projects: [#bostrot:matrix.aachen.dev](https://matrix.to/#/#bostrot:matrix.aachen.dev). Please report bugs as issues.
