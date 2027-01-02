@@ -1,6 +1,7 @@
 ---
 title: "OneMira C1: a recorder that keeps your words on your phone, if you let it"
 date: 2026-12-29T18:00:00.000Z
+updated: 2027-01-02
 author: eric
 description: "First impressions of the OneMira C1 voice recorder: the hardware, German live transcription, where your recordings go according to the app's code, and why you should ask before recording in Germany."
 categories: [blog]
@@ -22,7 +23,7 @@ The button is my main complaint. It is a little hard to press, and you don't fee
 
 For the price, the quality is good. On 29 December 2026, OneMira's [German shop page](https://onemira.com/de/products/c1) had a holiday offer until 31 December: €78.95 instead of €121.95 with 32 GB, and €96.95 instead of €140.95 with 64 GB. A [review from December](https://www.alucare.fr/en/avis-onemira-c1/) lists the same prices.
 
-**Battery:** in half an hour it lost about 4%, and I wasn't even recording the whole time. OneMira [claims up to 45 hours](https://onemira.com/products/c1). One short reading proves nothing, so I'll watch how it does over a few days.
+**Battery:** in half an hour it lost about 4%, and I wasn't even recording the whole time. OneMira [claims up to 45 hours](https://onemira.com/products/c1). OneMira says live use over Bluetooth needs more battery than recording alone, and that the 45 hours are for recording alone. One short reading proves nothing, so I'll watch how it does over a few days.
 
 ## The app
 
@@ -32,13 +33,13 @@ Most of these extras need an AI provider. You can pick one of the big ones with 
 
 ## Live transcription in German
 
-This is where it got weaker for me. For live text on the phone, the app offers NVIDIA's Nemotron 3.5 for many languages, plus an English-only version. In German it got some words wrong and missed others. The accuracy was rather low.
+This is where it got weaker for me. For live text on the phone, the app offers NVIDIA's Nemotron 3.5 for many languages, plus an English-only version. In German it got some words wrong and missed others. The accuracy was rather low. OneMira says the live text trades accuracy for speed, and that a full offline pass over the recording afterwards is more accurate.
 
 There are other local models, such as Parakeet and Whisper, but only for after the recording. One of them might handle German better. It doesn't help me much, though: for privacy reasons I'd rather have only the live text and no recording at all. A choice of live models would be my first wish.
 
 ## So where do the words go?
 
-I didn't want to take "local" on faith, so I had an AI assistant take the Android app (version 1.0.7) apart and read its code. It was read, not run, so this is strong evidence and not proof.
+I didn't want to take "local" on faith, so I had an AI assistant take the Android app (version 1.0.7) apart and read its code. The AI assistant read the code, so this is strong evidence and not proof.
 
 **The good news: nothing malicious turned up.** There were no trackers and no advertising kits, and no path was found that sends audio, notes or keys to OneMira. Without a key of your own, recordings and text stay on the phone and the recorder.
 
